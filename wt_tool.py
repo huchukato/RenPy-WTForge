@@ -7,6 +7,7 @@ import customtkinter as ctk
 from tkinter import filedialog, messagebox
 from pathlib import Path
 import json
+import sys
 import threading
 from datetime import datetime
 from PIL import Image
@@ -1374,7 +1375,20 @@ class RenPyWTTool:
         except Exception as e:
             messagebox.showerror(self.t('error'), self.t('export_mod_error', str(e)))
 
+def _run_child_script():
+    if len(sys.argv) > 2 and sys.argv[1] == "--run-script":
+        import runpy
+        script = sys.argv[2]
+        sys.argv = [script] + sys.argv[3:]
+        sys.path.insert(0, str(Path(script).resolve().parent))
+        runpy.run_path(script, run_name="__main__")
+        return True
+    return False
+
+
 def main():
+    if _run_child_script():
+        sys.exit(0)
     root = ctk.CTk()
     app = RenPyWTTool(root)
     root.mainloop()

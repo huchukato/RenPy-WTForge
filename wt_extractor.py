@@ -10,6 +10,12 @@ import subprocess
 from pathlib import Path
 
 
+def _python_cmd():
+    if getattr(sys, "frozen", False):
+        return [sys.executable, "--run-script"]
+    return [sys.executable]
+
+
 class WTExtractor:
     def __init__(self, game_path, output_dir=None):
         """
@@ -92,7 +98,7 @@ class WTExtractor:
 
             try:
                 result = subprocess.run(
-                    [sys.executable, str(rpatool_path), '-x', str(rpa_file), '-o', str(self.output_dir)],
+                    _python_cmd() + [str(rpatool_path), '-x', str(rpa_file), '-o', str(self.output_dir)],
                     capture_output=True,
                     text=True
                 )
@@ -159,7 +165,7 @@ class WTExtractor:
             
             try:
                 result = subprocess.run(
-                    [sys.executable, str(unrpyc_path), '-c'] + [str(f) for f in batch],
+                    _python_cmd() + [str(unrpyc_path), '-c'] + [str(f) for f in batch],
                     capture_output=True,
                     text=True,
                     cwd=str(self.output_dir)

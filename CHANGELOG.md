@@ -21,6 +21,12 @@ Ren'Py WTForge is a universal GUI tool that automatically generates **walkthroug
 
 ---
 
+## [1.2.3]
+
+### Fixed
+
+- Analysis no longer opens a second app window in packaged builds: rpatool/unrpyc now run through the app itself (`--run-script`) instead of relaunching the GUI.
+
 ## [1.2.2]
 
 ### Added
