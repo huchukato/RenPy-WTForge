@@ -21,6 +21,13 @@ Ren'Py WTForge is a universal GUI tool that automatically generates **walkthroug
 
 ---
 
+## [1.2.2]
+
+### Added
+
+- Native packages for macOS (DMG), Windows (ZIP) and Linux (TAR.GZ) — no Python installation required.
+- Automated releases via GitHub Actions.
+
 ## [1.2.1]
 
 - 🔧 **Effects display fix** — removed confusing `op==` / `op=+=` from the effects panel; now shows clean `var +1` / `var -1` format.
