@@ -43,7 +43,7 @@ jobs:
           if [ "$RUNNER_OS" = "Windows" ]; then SEP=";"; fi
           ARGS=(
             --noconfirm --clean --windowed
-            --name "RenPy-WTForge"
+            --name "RenPy WTForge"
             --add-data "img${SEP}img"
             --add-data "UnRen Tools${SEP}UnRen Tools"
             --collect-all customtkinter
@@ -65,9 +65,9 @@ jobs:
         run: |
           STAGING="build/dmg_staging"
           mkdir -p "$STAGING"
-          cp -R "dist/RenPy-WTForge.app" "$STAGING/"
+          cp -R "dist/RenPy WTForge.app" "$STAGING/"
           ln -sf /Applications "$STAGING/Applications"
-          hdiutil create -volname "RenPy-WTForge v${{ steps.ver.outputs.version }}" \
+          hdiutil create -volname "RenPy WTForge v${{ steps.ver.outputs.version }}" \
             -srcfolder "$STAGING" -ov -format UDZO \
             "dist/RenPy-WTForge-v${{ steps.ver.outputs.version }}-macOS.dmg"
 
@@ -75,13 +75,13 @@ jobs:
         if: runner.os == 'Windows'
         shell: bash
         run: |
-          powershell -Command "Compress-Archive -Path 'dist/RenPy-WTForge' -DestinationPath 'dist/RenPy-WTForge-v${{ steps.ver.outputs.version }}-Windows.zip' -Force"
+          powershell -Command "Compress-Archive -Path 'dist/RenPy WTForge' -DestinationPath 'dist/RenPy-WTForge-v${{ steps.ver.outputs.version }}-Windows.zip' -Force"
 
       - name: Package Linux TAR.GZ
         if: runner.os == 'Linux'
         shell: bash
         run: |
-          tar -czf "dist/RenPy-WTForge-v${{ steps.ver.outputs.version }}-Linux.tar.gz" -C dist RenPy-WTForge
+          tar -czf "dist/RenPy-WTForge-v${{ steps.ver.outputs.version }}-Linux.tar.gz" -C dist "RenPy WTForge"
 
       - name: Upload artifacts
         uses: actions/upload-artifact@v4
