@@ -26,6 +26,7 @@ Ren'Py WTForge is a universal GUI tool that automatically generates **walkthroug
 ### Fixed
 
 - Analysis no longer opens a second app window in packaged builds: rpatool/unrpyc now run through the app itself (`--run-script`) instead of relaunching the GUI (decompilation runs single-threaded in packaged builds).
+- `.rpa` re-extraction: a stale `.rpa.extracted` marker could skip extraction and delete the archive even when the extracted files were gone (e.g. after a game update), losing the game scripts. The marker now records the extracted file list and re-extracts when verification fails or the archive is newer.
 
 ## [1.2.2]
 

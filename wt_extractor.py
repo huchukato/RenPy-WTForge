@@ -4,6 +4,7 @@ Ren'Py WTForge - Extractor Module
 Gestisce l'estrazione dei file .rpa e la decompilazione dei file .rpyc
 """
 
+import json
 import os
 import sys
 import subprocess
@@ -54,10 +55,29 @@ class WTExtractor:
         """Controlla se un .rpa è già stato estratto in precedenza"""
         return self._rpa_marker(rpa_file).exists()
 
-    def _mark_extracted(self, rpa_file):
+    def _file_snapshot(self):
+        return {str(p.relative_to(self.output_dir))
+                for p in self.output_dir.rglob("*") if p.is_file()}
+
+    def _extraction_valid(self, rpa_file):
+        """True se il marker e' affidabile: l'archivio non e' stato
+        sostituito dopo l'estrazione e i file estratti esistono ancora."""
+        marker = self._rpa_marker(rpa_file)
+        try:
+            if rpa_file.stat().st_mtime > marker.stat().st_mtime:
+                return False
+            files = json.loads(marker.read_text()).get("files")
+        except Exception:
+            return False
+        if not files:
+            return False
+        return all((self.output_dir / rel).exists() for rel in files)
+
+    def _mark_extracted(self, rpa_file, files):
         """Crea il marker per un .rpa appena estratto"""
         try:
-            self._rpa_marker(rpa_file).touch()
+            self._rpa_marker(rpa_file).write_text(
+                json.dumps({"files": sorted(files)}))
         except Exception:
             pass
 
@@ -86,17 +106,20 @@ class WTExtractor:
                 progress_callback(i + 1, len(rpa_files))
 
             if self._is_extracted(rpa_file):
-                print(f"Già estratto, salto: {rpa_file.name}")
-                try:
-                    rpa_file.unlink()
-                    print(f"Rimosso .rpa già estratto: {rpa_file.name}")
-                except Exception as e:
-                    print(f"Avviso: impossibile rimuovere {rpa_file.name}: {e}")
-                continue
+                if self._extraction_valid(rpa_file):
+                    print(f"Già estratto, salto: {rpa_file.name}")
+                    try:
+                        rpa_file.unlink()
+                        print(f"Rimosso .rpa già estratto: {rpa_file.name}")
+                    except Exception as e:
+                        print(f"Avviso: impossibile rimuovere {rpa_file.name}: {e}")
+                    continue
+                print(f"Contenuto di {rpa_file.name} mancante o archivio aggiornato: riestraggo")
 
             print(f"Estrazione di {rpa_file.name}...")
 
             try:
+                before = self._file_snapshot()
                 result = subprocess.run(
                     _python_cmd() + [str(rpatool_path), '-x', str(rpa_file), '-o', str(self.output_dir)],
                     capture_output=True,
@@ -107,13 +130,14 @@ class WTExtractor:
                     print(f"Errore nell'estrazione di {rpa_file.name}: {result.stderr}")
                     return False
 
+                new_files = self._file_snapshot() - before
             except Exception as e:
                 print(f"Errore durante l'estrazione: {e}")
                 return False
 
             try:
                 rpa_file.unlink()
-                self._mark_extracted(rpa_file)
+                self._mark_extracted(rpa_file, new_files)
                 print(f"Estratto e rimosso: {rpa_file.name}")
             except Exception as e:
                 print(f"Avviso: impossibile rimuovere {rpa_file.name}: {e}")
