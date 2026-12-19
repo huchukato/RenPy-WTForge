@@ -1,6 +1,6 @@
 # 🎮 Ren'Py WTForge
 
-![Ren'Py WTForge Logo](img/logo_512.png)
+![Ren'Py WTForge](img/banner.jpeg)
 
 ![Python](https://img.shields.io/badge/Python-3.9%2B-blue?logo=python&logoColor=white)
 ![Platform](https://img.shields.io/badge/Piattaforma-Windows%20%7C%20macOS%20%7C%20Linux-lightgrey)
